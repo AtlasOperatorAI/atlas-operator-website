@@ -10,6 +10,8 @@ function parse12(d,ap){d=String(d==null?"":d).replace(/\D/g,"");if(!d||d.length>
  return (h%12+(ap==="PM"?12:0))*60+m}
 /* "HH:MM" 24-hour (as from <input type=time>) -> minutes. */
 function parse24(s){var r=/^(\d{1,2}):(\d{2})$/.exec(String(s==null?"":s).trim());if(!r)return null;var h=+r[1],m=+r[2];if(h>23||m>59)return null;return h*60+m}
+/* Minutes after midnight -> keypad digits + AM/PM. 9:00 AM -> {d:"900",ap:"AM"}. */
+function to12(min){if(!isInt(min)||min<0||min>=DAY)return null;var h=Math.floor(min/60),n=min%60,ap=h>=12?"PM":"AM",h12=h%12;if(h12===0)h12=12;return{d:String(h12)+((n<10?"0":"")+n),ap:ap}}
 /* Keypad digits -> display "9:30" while typing. */
 function show(d){d=String(d||"");if(d.length<=2)return d;return d.slice(0,-2)+":"+d.slice(-2)}
 /* Break minutes / pay rate: "" means none (0 / no pay). */
@@ -33,6 +35,45 @@ function week(days,rate){var tot=0,bad=[],used=0,rows=[];
   if(!s&&!e){rows.push(null);return}
   var r=shift(parse24(s),parse24(e),d.brk);rows.push(r);if(r.ok){tot+=r.minutes;used++}else bad.push(i)});
  var p=pay(tot,rate);return {ok:p.ok,minutes:tot,days:used,bad:bad,rows:rows,pay:p.ok?p.pay:null,error:p.ok?null:p.error,message:p.message}}
-var HRS={parse12:parse12,parse24:parse24,show:show,shift:shift,pay:pay,hm:hm,dec:dec,money:money,week:week,optNum:optNum};
+/* Overtime estimate. dayMinutes: minutes per day in week order (Mon..Sun or as displayed walk order); null/undefined skipped.
+   opts.daily / opts.weekly: after 8 h/day and/or 40 h/week (overridable via dailyAfter / weeklyAfter, minutes).
+   When both are on, hours already counted as daily OT are not counted again as weekly OT:
+   ot = max(sum of daily OT, max(0, total − weeklyAfter)); extra weekly OT (if any) is taken from regular minutes after the weekly threshold.
+   opts.multiplier: 1.5 or 2 (anything else -> 1.5). Off when both flags are false. */
+function overtime(dayMinutes,opts){
+ opts=opts||{};
+ var daily=!!opts.daily,weekly=!!opts.weekly;
+ var dailyAfter=isInt(opts.dailyAfter)?opts.dailyAfter:480,weeklyAfter=isInt(opts.weeklyAfter)?opts.weeklyAfter:2400;
+ var mult=opts.multiplier===2?2:1.5;
+ if(dailyAfter<0||weeklyAfter<0)return{ok:false,error:"ot",message:"Overtime thresholds must be 0 minutes or more"};
+ var days=[],total=0,bad=false;
+ (dayMinutes||[]).forEach(function(m){
+  if(m==null||m===""){days.push(null);return}
+  if(!isInt(m)||m<0){days.push({error:true});bad=true;return}
+  days.push({minutes:m,regular:m,ot:0});total+=m});
+ if(bad)return{ok:false,error:"ot",message:"Enter valid hours for each day",days:days,minutes:total,regular:0,ot:0,multiplier:mult};
+ if(daily)days.forEach(function(d){if(!d)return;d.ot=Math.max(0,d.minutes-dailyAfter);d.regular=d.minutes-d.ot});
+ var dailyOt=0;days.forEach(function(d){if(d)dailyOt+=d.ot});
+ var weeklyPot=weekly?Math.max(0,total-weeklyAfter):0;
+ var otTot=daily&&weekly?Math.max(dailyOt,weeklyPot):daily?dailyOt:weekly?weeklyPot:0;
+ var extra=Math.max(0,otTot-dailyOt);
+ if(extra>0){
+  var cum=0;
+  days.forEach(function(d){
+   if(!d)return;
+   var regStart=cum,regEnd=cum+d.regular,conv=Math.max(0,regEnd-Math.max(regStart,weeklyAfter));
+   if(conv>extra)conv=extra;
+   d.regular-=conv;d.ot+=conv;extra-=conv;cum+=d.minutes})}
+ var regular=0,ot=0;days.forEach(function(d){if(!d)return;regular+=d.regular;ot+=d.ot});
+ return{ok:true,minutes:total,regular:regular,ot:ot,days:days,multiplier:mult,daily:daily,weekly:weekly}}
+/* Regular + overtime pay from exact minutes, each rounded to the cent, then added. multiplier 1.5 or 2. rate "" -> pay null. */
+function payOt(regular,ot,rate,multiplier){
+ var r=optNum(rate);if(r===null)return{ok:false,error:"rate",message:"Pay rate must be a number (0 or more)"};
+ var mult=multiplier===2?2:1.5;
+ if(!isInt(regular)||regular<0||!isInt(ot)||ot<0)return{ok:false,error:"ot",message:"Enter valid hours"};
+ if(r.none)return{ok:true,pay:null,regularPay:null,otPay:null,multiplier:mult};
+ var rp=Math.round(regular*r.v/60*100+1e-9)/100,op=Math.round(ot*r.v*mult/60*100+1e-9)/100;
+ return{ok:true,pay:Math.round((rp+op)*100+1e-9)/100,regularPay:rp,otPay:op,multiplier:mult}}
+var HRS={parse12:parse12,parse24:parse24,to12:to12,show:show,shift:shift,pay:pay,payOt:payOt,overtime:overtime,hm:hm,dec:dec,money:money,week:week,optNum:optNum};
 if(typeof module!=="undefined"&&module.exports)module.exports=HRS;else root.HRS=HRS;
 })(this);
