@@ -74,6 +74,15 @@ function payOt(regular,ot,rate,multiplier){
  if(r.none)return{ok:true,pay:null,regularPay:null,otPay:null,multiplier:mult};
  var rp=Math.round(regular*r.v/60*100+1e-9)/100,op=Math.round(ot*r.v*mult/60*100+1e-9)/100;
  return{ok:true,pay:Math.round((rp+op)*100+1e-9)/100,regularPay:rp,otPay:op,multiplier:mult}}
-var HRS={parse12:parse12,parse24:parse24,to12:to12,show:show,shift:shift,pay:pay,payOt:payOt,overtime:overtime,hm:hm,dec:dec,money:money,week:week,optNum:optNum};
+/* Display order of storage indices (Mon=0 … Sun=6). weekStart "sun" or anything else (Monday). */
+function weekOrder(weekStart){return String(weekStart||"").toLowerCase()==="sun"?[6,0,1,2,3,4,5]:[0,1,2,3,4,5,6]}
+/* overtime() in displayed week order, with per-day results mapped back to Mon..Sun storage order. */
+function overtimeForWeek(dayMinutes,opts,weekStart){
+ var order=weekOrder(weekStart);
+ var ot=overtime(order.map(function(i){return (dayMinutes||[])[i]}),opts);
+ var days=[null,null,null,null,null,null,null];
+ (ot.days||[]).forEach(function(d,j){if(j<order.length)days[order[j]]=d});
+ return{ok:ot.ok,minutes:ot.minutes,regular:ot.regular,ot:ot.ot,days:days,multiplier:ot.multiplier,daily:ot.daily,weekly:ot.weekly,error:ot.error,message:ot.message}}
+var HRS={parse12:parse12,parse24:parse24,to12:to12,show:show,shift:shift,pay:pay,payOt:payOt,overtime:overtime,overtimeForWeek:overtimeForWeek,weekOrder:weekOrder,hm:hm,dec:dec,money:money,week:week,optNum:optNum};
 if(typeof module!=="undefined"&&module.exports)module.exports=HRS;else root.HRS=HRS;
 })(this);

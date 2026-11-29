@@ -102,3 +102,18 @@ test("overtime pay at 1.5× and 2×, rounded per part",()=>{
   assert.equal(H.payOt(440,0,"15",1.5).pay,110); // unchanged regular pay
   const d=H.overtime([540],{daily:true,multiplier:2});assert.equal(d.multiplier,2);assert.equal(H.payOt(d.regular,d.ot,"20",d.multiplier).pay,200); // 8h×$20 + 1h×$40
 });
+
+test("weekly OT uses displayed week order (Sunday start)",()=>{
+  // Storage Mon..Sun: Mon–Fri 8 h, Sat empty, Sun 8 h. Sunday-start display is Sun–Fri, then Sat: 48 h.
+  // Weekly OT after 40 h must land on Fri (last worked day in display order), not on Sun.
+  const mins=[480,480,480,480,480,null,480];
+  const sun=H.overtimeForWeek(mins,{weekly:true},"sun");
+  assert.equal(sun.ok,true);assert.equal(sun.minutes,2880);assert.equal(sun.regular,2400);assert.equal(sun.ot,480);
+  assert.equal(sun.days[6].ot,0);assert.equal(sun.days[6].regular,480); // Sun is first
+  assert.equal(sun.days[0].ot,0);assert.equal(sun.days[3].ot,0);
+  assert.equal(sun.days[4].ot,480);assert.equal(sun.days[4].regular,0); // Fri
+  assert.equal(sun.days[5],null); // Sat empty
+  const mon=H.overtimeForWeek(mins,{weekly:true},"mon");
+  assert.equal(mon.ot,480);assert.equal(mon.days[6].ot,480);assert.equal(mon.days[4].ot,0); // Monday start: OT on Sun
+  assert.deepEqual(H.weekOrder("sun"),[6,0,1,2,3,4,5]);assert.deepEqual(H.weekOrder("mon"),[0,1,2,3,4,5,6]);
+});

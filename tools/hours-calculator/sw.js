@@ -1,5 +1,5 @@
 /* Offline cache for /tools/hours-calculator/. Same-origin app shell only. Analytics (Railway) is never cached. */
-const CACHE="atlas-hours-calculator-v2";
+const CACHE="atlas-hours-calculator-v3";
 const SCOPE="/tools/hours-calculator/";
 const ASSETS=[SCOPE,SCOPE+"hours.js",SCOPE+"manifest.webmanifest",SCOPE+"icons/icon-192.png",SCOPE+"icons/icon-512.png",SCOPE+"icons/maskable-512.png","/t.js","/tools/play.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});

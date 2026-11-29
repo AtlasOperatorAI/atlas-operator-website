@@ -13,7 +13,7 @@
 :root{--bg:#07090e;--card:#121826;--line:#222b3d;--fg:#eef1f7;--mut:#9aa4b8;--acc:#6ea8ff;--acc2:#a78bfa;--key:#151c2b;--warn:#ffd166}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg)}
 a{color:var(--acc)}.w{max-width:880px;margin:0 auto;padding:0 18px}.hidden{display:none!important}.small{font-size:.82rem;color:var(--mut)}
-.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:0 14px env(safe-area-inset-bottom)}
+.app{max-width:480px;margin:0 auto;height:100dvh;max-height:100dvh;min-height:0;display:flex;flex-direction:column;padding:0 14px env(safe-area-inset-bottom);overflow:hidden}
 .top{display:flex;justify-content:space-between;align-items:center;height:50px}
 .logo{display:flex;gap:8px;align-items:center;font-weight:800;color:var(--fg);text-decoration:none;font-size:.95rem}.logo i{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,var(--acc),var(--acc2))}
 h1{font-size:.95rem;margin:0;font-weight:700;color:var(--mut)}
@@ -38,7 +38,8 @@ h1{font-size:.95rem;margin:0;font-weight:700;color:var(--mut)}
 .pad{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,minmax(50px,1fr));gap:7px;margin-top:10px;flex:1;max-height:330px}
 .pad button{border:0;border-radius:16px;background:var(--key);color:var(--fg);font:inherit;font-size:1.7rem;font-weight:600;cursor:pointer;touch-action:manipulation}
 .pad button:active{background:#22304a}.pad .op{background:#1b2438;color:var(--acc);font-size:1.3rem}
-.foot{text-align:center;padding:6px 0 8px}.foot p{margin:0}
+.foot{text-align:center;padding:6px 0 8px;flex:0 0 auto}.foot p{margin:0}
+#dayview{flex:0 0 auto}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;width:100%;max-width:480px;max-height:88vh;max-height:88dvh;overflow:auto;padding:14px 16px 22px}
 .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.sh h2{margin:0;font-size:1.1rem}
@@ -61,37 +62,50 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0;color:var
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.two .line{margin:0}.two .lb{min-width:0}
 .two .fld{font-size:1.5rem}
 .dh{font-size:1.5rem;color:var(--acc);font-weight:700}.say{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wk{display:grid;grid-template-columns:36px 1fr 1fr 50px;gap:5px;align-items:center;margin-top:5px}.wk input{padding:7px 4px;font-size:.8rem;margin:0;min-width:0}.wk input[type=time]::-webkit-calendar-picker-indicator{display:none}.wk b{font-size:.9rem}
-.wkbar{display:flex;align-items:center;gap:6px;margin:0 0 6px;flex-wrap:wrap}
-.wkbar .seg{flex:0 1 auto;min-height:36px;padding:6px 10px;font-size:.75rem}
-.wkbar .grow{flex:1 1 auto;min-width:0;text-align:left}
-.wkrow{display:grid;grid-template-columns:2.2em 1fr auto;gap:6px;align-items:center;width:100%;text-align:left;background:transparent;border:1px solid var(--line);border-radius:12px;color:var(--fg);font:inherit;padding:6px 8px;margin-top:4px;cursor:pointer}
+.wkbar{display:flex;align-items:center;gap:4px;margin:0 0 4px;flex-wrap:nowrap}
+.wkbar .seg{flex:0 1 auto;min-height:32px;padding:5px 8px;font-size:.72rem}
+.wkbar .grow{flex:1 1 auto;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wkrow{display:grid;grid-template-columns:2.1em 1fr auto;gap:5px;align-items:center;width:100%;text-align:left;background:transparent;border:1px solid var(--line);border-radius:10px;color:var(--fg);font:inherit;padding:4px 8px;margin-top:2px;cursor:pointer;min-height:2rem}
 .wkrow.on{border-color:var(--acc);background:#1b2438}
-.wkrow b{font-size:.85rem}
-.wkrow .times{color:var(--mut);font-size:.78rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wkrow .hrs{font-weight:700;font-size:.9rem}
+.wkrow b{font-size:.82rem}
+.wkrow .times{color:var(--mut);font-size:.74rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wkrow .hrs{font-weight:700;font-size:.85rem}
 .wkrow .hrs.ot{color:var(--acc)}
-.wkrow .err{color:var(--warn);font-size:.78rem;font-weight:600}
-#wkedit{margin-top:6px;padding:6px 8px;border-radius:14px}
-#wkedit .fld{font-size:1.25rem;min-height:40px;padding:2px 8px}
-#wkedit .sg{width:42px;height:40px;font-size:.8rem!important}
-#wkedit .line{margin-top:4px;gap:6px}
-#wkedit .line .lb{min-width:48px}
-#wkres{min-height:0;margin-top:6px;padding:6px 12px}
-.otnote{font-size:.75rem;color:var(--mut);margin-top:3px;white-space:normal;text-align:right}
+.wkrow .err{color:var(--warn);font-size:.74rem;font-weight:600}
+#wkedit{margin:2px 0;padding:4px 6px;border-radius:12px}
+#wkedit .fld{font-size:1.05rem;min-height:30px;padding:1px 6px}
+#wkedit .sg{width:36px;height:30px;font-size:.7rem!important}
+#wkedit .line{margin-top:2px;gap:4px}
+#wkedit .line .lb{min-width:40px}
+#wkres{min-height:0;margin-top:3px;padding:4px 10px}
+.otnote{font-size:.72rem;color:var(--mut);margin-top:2px;white-space:normal;text-align:right}
 .res .say{white-space:normal;overflow:visible;text-overflow:clip}
-.res .big.wk{font-size:1.55rem;letter-spacing:-.03em}
+.res .big{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:0 .3em;white-space:normal;overflow:visible;text-overflow:unset}
+.res .big .dh{flex:0 1 auto}
+.res .big.wk{font-size:1.45rem;letter-spacing:-.03em;line-height:1.15}
+.res .big.wk .dh{font-size:1.05rem}
+@media (max-width:380px){.res .big{font-size:2.2rem}.res .big .dh{font-size:1.2rem}.res .big.wk{font-size:1.3rem}.res .big.wk .dh{font-size:1rem}}
 .app[data-tab=week]{height:100dvh;max-height:100dvh;min-height:0;overflow:hidden}
-.app[data-tab=week] #weekview{flex:1;min-height:0;display:flex;flex-direction:column}
-.app[data-tab=week] #wkrows{flex:1 1 auto;min-height:0;overflow:auto}
-.app[data-tab=week] #wkedit,.app[data-tab=week] #wkres,.app[data-tab=week] #weekview>.row2,.app[data-tab=week] .wkbar{flex:0 0 auto}
-.app[data-tab=week] .pad{flex:0 0 auto;max-height:200px;grid-template-rows:repeat(4,minmax(40px,1fr));margin-top:6px}
-.app[data-tab=week] .pad button{font-size:1.4rem;border-radius:14px}
-.app[data-tab=week] .foot{flex:0 0 auto}
-.app[data-tab=week] .res .dh{font-size:1.15rem}
-.wkrow{padding:5px 8px;margin-top:3px}
+.app[data-tab=week] #weekview{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.app[data-tab=week] #wkrows{flex:1 1 auto;min-height:calc(3 * 2.05rem);overflow:auto}
+.app[data-tab=week] #wkres,.app[data-tab=week] #weekview>.row2,.app[data-tab=week] .wkbar{flex:0 0 auto}
+.app[data-tab=week] #weekview>.row2{margin-top:4px}
+.app[data-tab=week] #weekview>.row2 .seg{min-height:32px;padding:5px 8px;font-size:.75rem}
+.app[data-tab=week] .pad{flex:0 0 auto;max-height:140px;grid-template-rows:repeat(4,minmax(30px,1fr));margin-top:2px}
+.app[data-tab=week] .pad button{font-size:1.3rem;border-radius:12px}
+.app[data-tab=week] .foot{flex:0 0 auto;padding:2px 0 4px}
+.app[data-tab=week][data-pad=off] .pad,.app[data-tab=week][data-pad=off] .foot{display:none!important}
+.app[data-tab=week][data-pad=on] #weekview>.row2{display:none!important}
+@media (max-height:700px){
+  .app[data-tab=day] .pad{max-height:200px;grid-template-rows:repeat(4,minmax(40px,1fr));gap:6px}
+  .app[data-tab=day] .res{min-height:80px;padding:6px 12px}
+  .app[data-tab=day] .foot{padding:4px 0 6px}
+}
+
+
 </style>
 </head><body>
-<div class="app" id="app">
+<div class="app" id="app" data-tab="day" data-pad="on">
 <header class="top"><a class="logo" href="/"><i></i><h1>Hours worked</h1></a><button class="menu" id="more" type="button" aria-haspopup="dialog">☰ More</button></header>
 <div class="tabs" role="tablist" aria-label="Calculator views">
 <button type="button" role="tab" id="tab-day" aria-controls="dayview" aria-selected="true">Day</button>
@@ -109,7 +123,6 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0;color:var
 <button class="seg grow" type="button" id="otbtn">OT: Off</button>
 </div>
 <div id="wkrows"></div>
-<section class="q" id="wkedit"></section>
 <div class="row2"><button class="seg" type="button" id="wkfill" style="white-space:nowrap">Copy shift to Mon–Fri</button><button class="seg" type="button" id="wkclr" style="flex:0 0 auto">Clear</button></div>
 <div class="res" id="wkres" aria-live="polite"></div>
 </div>
@@ -177,7 +190,7 @@ var S={s:"900",sa:"AM",e:"530",ea:"PM",b:"30",r:"",wk:[],wkStart:"mon",tab:"day"
 try{var st=JSON.parse(ls.g("atlas_hrs_v1")||"null");if(st)for(var k in S)if(st[k]!=null)S[k]=st[k]}catch(e){}
 S.ot=otNorm(S.ot);S.wkStart=S.wkStart==="sun"?"sun":"mon";S.tab=S.tab==="week"?"week":"day";
 S.wk=(S.wk||[]).map(migrateDay);while(S.wk.length<7)S.wk.push(emptyDay());S.wk=S.wk.slice(0,7);
-var cur="s",fresh=true,last="",ORDER=["s","e","b","r"],wkSel=0,wkField="s",WKORDER=["s","e","b"];
+var cur="s",fresh=true,last="",ORDER=["s","e","b","r"],wkSel=0,wkField="s",WKORDER=["s","e","b"],wkPad=false;
 function save(){ls.s("atlas_hrs_v1",JSON.stringify(S))}
 function otFlags(){var m=S.ot.mode;return{daily:m==="day"||m==="both",weekly:m==="week"||m==="both",multiplier:S.ot.mult}}
 function to24(m){if(m===null)return "";var h=Math.floor(m/60),n=m%60;return (h<10?"0":"")+h+":"+(n<10?"0":"")+n}
@@ -198,10 +211,10 @@ function drawR(){var s=HRS.parse12(S.s,S.sa),e=HRS.parse12(S.e,S.ea),el=$("res")
  if(p.ok&&p.pay!==null&&useOt&&ot.ok&&ot.ot>0)bits.push(HRS.money(p.regularPay)+" + "+HRS.money(p.otPay)+" OT");
  var say=p.ok?(bits.join(" · ")||"No break, no pay rate"):'<span class="err">'+p.message+"</span>";
  last=HRS.hm(r.minutes)+" ("+HRS.dec(r.minutes)+" h)"+(p.ok&&p.pay!==null?" "+HRS.money(p.pay):"")+(useOt&&ot.ok&&ot.ot>0?" "+HRS.hm(ot.regular)+" regular, "+HRS.hm(ot.ot)+" OT at "+ot.multiplier+"× (estimate)":"");
- el.innerHTML='<div class="big">'+HRS.hm(r.minutes)+' <span class="dh">= '+HRS.dec(r.minutes)+' h</span></div><div class="say">'+say+"</div>"}
+ el.innerHTML='<div class="big"><span class="hm">'+HRS.hm(r.minutes)+'</span><span class="dh">= '+HRS.dec(r.minutes)+' h</span></div><div class="say">'+say+"</div>"}
 function wkOrder(){return S.wkStart==="sun"?[6,0,1,2,3,4,5]:[0,1,2,3,4,5,6]}
-function wkStats(){var w=HRS.week(S.wk.map(dayTo24),S.r),mins=w.rows.map(function(r){return r&&r.ok?r.minutes:null}),fl=otFlags(),ot=HRS.overtime(mins,fl),p=ot.ok?HRS.payOt(ot.regular,ot.ot,S.r,ot.multiplier):{ok:false,message:ot.message};return{w:w,ot:ot,p:p}}
-function otLabelShort(){var m=S.ot.mode,x=S.ot.mult===2?"2×":"1.5×";return m==="off"?"OT: Off":m==="week"?"OT: 40h/week at "+x:m==="day"?"OT: 8h/day at "+x:"OT: 40h & 8h at "+x}
+function wkStats(){var w=HRS.week(S.wk.map(dayTo24),S.r),mins=w.rows.map(function(r){return r&&r.ok?r.minutes:null});while(mins.length<7)mins.push(null);var fl=otFlags(),ot=HRS.overtimeForWeek(mins,fl,S.wkStart),p=ot.ok?HRS.payOt(ot.regular,ot.ot,S.r,ot.multiplier):{ok:false,message:ot.message};return{w:w,ot:ot,p:p}}
+function otLabelShort(){var m=S.ot.mode,x=S.ot.mult===2?"2×":"1.5×";return m==="off"?"OT: Off":m==="week"?"OT: 40h/wk "+x:m==="day"?"OT: 8h/day "+x:"OT: 40h+8h "+x}
 function drawOtChrome(){$("otbtn").textContent=otLabelShort();$("otst").textContent=S.ot.mode==="off"?"Off by default. After 40 h/week and/or 8 h/day, at 1.5× or 2×":otLabelShort()+" (estimate)";
  document.querySelectorAll("[data-ot]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-ot")===S.ot.mode?"true":"false")});
  document.querySelectorAll("[data-mult]").forEach(function(b){b.setAttribute("aria-pressed",(+b.getAttribute("data-mult")===S.ot.mult)?"true":"false")})}
@@ -212,10 +225,10 @@ function drawWkRes(st){var o=$("wkres"),w=st.w,ot=st.ot,p=st.p;
  var extra=w.days+" day"+(w.days===1?"":"s");
  if(p.pay!==null)extra+=" · "+HRS.money(p.pay)+(S.r?" at $"+S.r+"/hr":"");
  var note="";
- if(S.ot.mode!=="off"&&w.minutes>0){note='<div class="otnote">'+HRS.hm(ot.regular)+" regular"+(ot.ot?" · "+HRS.hm(ot.ot)+" OT at "+ot.multiplier+"×":" · no OT")+(p.pay!==null&&ot.ot?" · "+HRS.money(p.regularPay)+" + "+HRS.money(p.otPay)+" OT":"")+" · estimate; check your state and employer rules</div>"}
+ if(S.ot.mode!=="off"&&w.minutes>0){note='<div class="otnote">'+HRS.hm(ot.regular)+" regular"+(ot.ot?" · "+HRS.hm(ot.ot)+" OT at "+ot.multiplier+"×":" · no OT")+(p.pay!==null&&ot.ot?" · "+HRS.money(p.regularPay)+" + "+HRS.money(p.otPay)+" OT":"")+" · estimate</div>"}
  if(w.bad.length)extra+=' · <span class="err">check '+w.bad.map(function(i){return DAYS[i]}).join(", ")+"</span>";
  last="Week total "+HRS.hm(w.minutes)+" ("+HRS.dec(w.minutes)+" h)"+(p.pay!==null?" "+HRS.money(p.pay):"")+(S.ot.mode!=="off"?" "+HRS.hm(ot.regular)+" regular, "+HRS.hm(ot.ot)+" OT at "+ot.multiplier+"× (estimate)":"");
- o.innerHTML='<div class="big wk">'+HRS.hm(w.minutes)+' <span class="dh">= '+HRS.dec(w.minutes)+' h</span></div><div class="say">'+extra+"</div>"+note}
+ o.innerHTML='<div class="big wk"><span class="hm">'+HRS.hm(w.minutes)+'</span><span class="dh">= '+HRS.dec(w.minutes)+' h</span></div><div class="say">'+extra+"</div>"+note}
 function drawWeek(){$("wksun").setAttribute("aria-pressed",S.wkStart==="sun"?"true":"false");$("wkmon").setAttribute("aria-pressed",S.wkStart==="mon"?"true":"false");drawOtChrome();
  var st=wkStats(),h="";
  wkOrder().forEach(function(i){
@@ -224,14 +237,14 @@ function drawWeek(){$("wksun").setAttribute("aria-pressed",S.wkStart==="sun"?"tr
   else if(s===null||e===null){times="Check the times";cls="err"}
   else{var r=HRS.shift(s,e,d.b);if(!r.ok){times=r.message;cls="err"}
    else{times=HRS.show(d.s)+" "+d.sa+" – "+HRS.show(d.e)+" "+d.ea+(r.breakMin?" · "+r.breakMin+"m":"")+(r.overnight?" · overnight":"");hrs=HRS.hm(r.minutes);if(st.ot.ok&&st.ot.days[i]&&st.ot.days[i].ot>0)cls="hrs ot"}}
-  h+='<button type="button" class="wkrow'+(wkSel===i?" on":"")+'" data-i="'+i+'" aria-pressed="'+(wkSel===i?"true":"false")+'"><b>'+DAYS[i]+'</b><span class="times">'+times+'</span><span class="'+cls+'">'+hrs+'</span></button>'});
- $("wkrows").innerHTML=h;$("wkrows").querySelectorAll(".wkrow").forEach(function(b){b.onclick=function(){wkSel=+b.dataset.i;wkField="s";fresh=true;drawWeek()}});requestAnimationFrame(function(){var on=$("wkrows").querySelector(".wkrow.on");if(on)on.scrollIntoView({block:"nearest"})});
- var src=S.wk[wkSel];
- $("wkedit").innerHTML='<div class="line"><span class="lb">Start</span>'+boxFor(src,"s","","",wkField)+apFor(src,"s")+'</div><div class="line"><span class="lb">End</span>'+boxFor(src,"e","","",wkField)+apFor(src,"e")+'</div><div class="line">'+boxFor(src,"b","min","",wkField)+"</div>";
- $("wkedit").querySelectorAll(".fld").forEach(function(b){b.onclick=function(){wkField=b.dataset.f;fresh=true;drawWeek()}});
- $("wkedit").querySelectorAll("[data-ap]").forEach(function(b){b.onclick=function(){src[b.dataset.ap+"a"]=b.dataset.v;draw()}});
+  h+='<button type="button" class="wkrow'+(wkSel===i?" on":"")+'" data-i="'+i+'" aria-pressed="'+(wkSel===i?"true":"false")+'"><b>'+DAYS[i]+'</b><span class="times">'+times+'</span><span class="'+cls+'">'+hrs+'</span></button>';
+  if(wkSel===i){var src=S.wk[i];h+='<section class="q" id="wkedit"><div class="line"><span class="lb">Start</span>'+boxFor(src,"s","","",wkField)+apFor(src,"s")+'</div><div class="line"><span class="lb">End</span>'+boxFor(src,"e","","",wkField)+apFor(src,"e")+'</div><div class="line">'+boxFor(src,"b","min","",wkField)+"</div></section>"}});
+ $("wkrows").innerHTML=h;$("wkrows").querySelectorAll(".wkrow").forEach(function(b){b.onclick=function(){wkSel=+b.dataset.i;wkField="s";fresh=true;wkPad=false;draw()}});
+ var edit=$("wkedit");if(edit){var src=S.wk[wkSel];edit.querySelectorAll(".fld").forEach(function(b){b.onclick=function(ev){ev.stopPropagation();wkField=b.dataset.f;fresh=true;wkPad=true;draw()}});edit.querySelectorAll("[data-ap]").forEach(function(b){b.onclick=function(ev){ev.stopPropagation();src[b.dataset.ap+"a"]=b.dataset.v;draw()}})}
+ $("app").setAttribute("data-pad",wkPad?"on":"off");
+ requestAnimationFrame(function(){var on=$("wkrows").querySelector(".wkrow.on")||$("wkedit");if(on)on.scrollIntoView({block:"nearest"})});
  drawWkRes(st)}
-function setTab(t){S.tab=t==="week"?"week":"day";$("app").setAttribute("data-tab",S.tab);
+function setTab(t){S.tab=t==="week"?"week":"day";if(S.tab==="week")wkPad=false;$("app").setAttribute("data-tab",S.tab);$("app").setAttribute("data-pad",S.tab==="week"&&!wkPad?"off":"on");
  $("tab-day").setAttribute("aria-selected",S.tab==="day"?"true":"false");$("tab-week").setAttribute("aria-selected",S.tab==="week"?"true":"false");
  $("dayview").classList.toggle("hidden",S.tab!=="day");$("weekview").classList.toggle("hidden",S.tab!=="week");
  $("hint").textContent=S.tab==="week"?"Tap a day, then a box, then type. 930 = 9:30.":"Tap a box, then type. 930 = 9:30.";
