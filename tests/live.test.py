@@ -197,7 +197,7 @@ with sync_playwright() as p:
                 btns=pg.evaluate("()=>[...document.querySelectorAll('#proStrip [data-plan]')].filter(b=>b.getClientRects().length).map(b=>b.dataset.plan+':'+b.textContent.trim())")
                 if btns!=["bundle39:Get Pro, US$39/yr","lifetime12:US$12 lifetime, this tool"]:fails.append(f"{n}: strip buttons {btns}")
                 note=pg.evaluate("()=>{const e=document.querySelector('#proStrip .seller');return e?e.innerText.trim():null}")
-                if note!="Yearly plan renews until you cancel · 14-day refund · Terms":fails.append(f"{n}: strip note {note!r}")
+                if note!="US$39/yr for all 4 calculators renews yearly until you cancel by email · 14-day refund · Terms":fails.append(f"{n}: strip note {note!r}")
                 if ov!=1:fails.append(f"{n}: offer_view fired {ov} times, want 1")
             else:
                 if ov:fails.append(f"{n}: offer_view fired {ov} times, want 0")
