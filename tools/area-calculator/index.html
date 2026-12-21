@@ -44,7 +44,10 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0;color:var
 html[data-twa] #pro{display:none!important}
 </style>
 <style>.guide table.t{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:.92rem}.guide table.t td,.guide table.t th{border:1px solid var(--line,#222b3d);padding:7px 9px;text-align:left}.guide table.t th{background:#0d1220}.guide .tw{overflow-x:auto}.ad-slot,.aff-slot{display:none!important}</style>
-<style>/* v4 draft: no pricing shown (paid users still see their Pro tools) */ html:not([data-unlocked="1"]) #pro,html:not([data-unlocked="1"]) #gopro{display:none!important}
+<style>/* v4 draft: no pricing shown (paid users still see their Pro tools) */ html:not([data-unlocked="1"]) #pro{display:none!important}
+/* More-menu Pro link is shown to unpaid web visitors too (it opens #pro). App mode still removes it (.webonly). */ html[data-twa] #gopro{display:none!important}
+/* Strip buttons: compact so US$39/yr and US$12 sit side by side (phones down to 320px, and the Currency strip on desktop). */ #proStrip .row{gap:6px} #proStrip .row .btn{padding-left:8px!important;padding-right:8px!important;font-size:.8rem!important;white-space:nowrap}
+@media(max-width:379px){#proStrip .row{gap:4px}#proStrip .row .btn{padding-left:4px!important;padding-right:4px!important;font-size:.72rem!important}}
 /* A visitor who opens #pro on purpose (homepage "US$12 lifetime" button) sees the gateB buttons. Web only; the app removes #pro. */ html[data-showpro="1"]:not([data-twa]) #pro{display:block!important}</style>
 <style>/* v4 easy-read */ html{font-size:20px}@media screen{body{font-size:1rem!important}}@media(max-width:600px){html{font-size:18px}}</style>
 </head><body>
@@ -61,9 +64,9 @@ html[data-twa] #pro{display:none!important}
 <div class="f" style="margin-top:12px"><label>Waste % (optional)<input id="waste" type="number" inputmode="decimal" step="any" min="0" placeholder="e.g. 10"></label><label>Cost per sq ft (optional)<input id="cost" type="number" inputmode="decimal" step="any" min="0" placeholder="$ / sq ft"></label></div>
 <div class="res" aria-live="polite"><div class="big" style="grid-column:span 2"><b id="r1">–</b><span id="l1">square feet</span></div><div class="big"><b id="r2">–</b><span>square yards</span></div><div class="big"><b id="r3">–</b><span>square metres</span></div></div>
 <div id="proStrip" class="pro-strip hidden" role="region" aria-label="Atlas Pro">
-<p>Save area takeoffs to a job and print a branded estimate or quote. Get Pro for all 4 calculators, US$39/yr.</p>
-<div class="row"><button class="btn" type="button" data-plan="bundle39">Get Pro, US$39/yr</button></div>
-<p class="small seller">Full refund on request within 14 days of any charge, including renewals (<a href="/terms-of-service.html#atlas-pro">Terms</a>). Renews every year until you cancel. To cancel, email atlas.operator.ai@gmail.com. Pro unlocks on this device and browser. Sold by Rest On Request LLC dba Atlas Operator AI.</p>
+<p>Save jobs &amp; print a branded PDF quote.</p>
+<div class="row"><button class="btn" type="button" data-plan="bundle39">Get Pro, US$39/yr</button><button class="btn ghost" type="button" data-plan="lifetime12">US$12 lifetime, this tool</button></div>
+<p class="small seller">Yearly plan renews until you cancel · <span style="white-space:nowrap">14-day refund · <a href="/terms-of-service.html#atlas-pro">Terms</a></span></p>
 </div>
 <p class="small" id="r4"></p>
 </section>
@@ -201,6 +204,9 @@ $("save").onclick=function(){if(!gate())return;var j=store();if(!last)return;j.u
 $("pdf").onclick=function(){if(!gate())return;var e=function(s){return String(s||"").replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})};var j=store();
  $("quote").innerHTML="<h1>"+e($("biz").value||"Area estimate")+"</h1><p>Customer: "+e($("cust").value)+"<br>Job: "+e($("jn").value)+"<br>Date: "+new Date().toLocaleDateString()+"</p><table>"+j.map(function(x){return "<tr><td>"+e(x.name)+"</td><td>"+e(x.line)+"</td></tr>"}).join("")+(last?"<tr><td>Current</td><td>"+e(last)+"</td></tr>":"")+"</table><p style='font-size:11px;color:#666'>Prepared with atlasoperator.ai</p>";window.print()};
 render();
+/* offer_view: once per page load, web only, the first time the Pro strip is shown to an unpaid visitor. Uses the page's ev() (atlasPost "/event" from t.js). */
+(function(){var st=$("proStrip");if(!st||TWA)return;var sent=false;function chk(){if(sent||unlocked||st.dataset.ready!=="1"||st.classList.contains("hidden"))return;var cs=getComputedStyle(st);if(cs.display==="none"||cs.visibility==="hidden"||!st.getClientRects().length)return;sent=true;whenReady(function(){ev("offer_view")})}
+ new MutationObserver(chk).observe(st,{attributes:true,attributeFilter:["class","data-ready","style"]});chk();window.addEventListener("load",chk)})();
 })();
 </script>
 <script>/* Prefill from the URL, e.g. ?l=12'6"&w=10&waste=10, used by the guide pages. */
