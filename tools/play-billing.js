@@ -43,7 +43,8 @@ function createClient(opts){
   var tool=opts.tool||"tool";
   var pkg=opts.packageName||"";
   var sku=opts.sku||DEFAULT_SKU;
-  var ackUrl=opts.ackUrl||(root.ATLAS_PLAY_ACK_URL||"");
+  /* Resolved at call time: /t.js is loaded with defer, so window.ATLAS_PLAY_ACK_URL is set after this client is created. */
+  function ackUrl(){return opts.ackUrl||(root.ATLAS_PLAY_ACK_URL||"")}
   var win=opts.win||root;
   var store=safeLs(opts.ls||(function(){try{return win.localStorage}catch(e){return null}})());
   var emit=typeof opts.onEvent==="function"?opts.onEvent:function(){};
@@ -64,8 +65,9 @@ function createClient(opts){
 
   function acknowledge(token){
     if(!token)return Promise.resolve({ok:true,state:"none"});
-    if(ackUrl&&typeof win.fetch==="function"){
-      return win.fetch(ackUrl,{
+    var url=ackUrl();
+    if(url&&typeof win.fetch==="function"){
+      return win.fetch(url,{
         method:"POST",
         headers:{"Content-Type":"application/json"},
         body:JSON.stringify({packageName:pkg,productId:sku,purchaseToken:token}),
