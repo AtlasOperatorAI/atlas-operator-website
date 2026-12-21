@@ -164,17 +164,45 @@ with sync_playwright() as p:
                 bad=pg.evaluate("()=>document.querySelectorAll('#pro,#gateB,[data-plan],#proStrip').length+(document.body.innerText.match(/US\\$|\\bPro\\b/g)||[]).length")
                 if bad:fails.append(f"{n}: app shows pricing ({bad})")
             c.close()
-    for t in ("concrete","area","feet-inch"):
+    for t in ("concrete","area","feet-inch","currency"):
         for paid in (False,True):
-            c=br.new_context(viewport={"width":390,"height":844});c.route("**/event",lambda r:r.fulfill(status=200,body="{}"))
-            if paid:c.add_init_script("localStorage.setItem('atlas_pro_all','1')")
-            pg=c.new_page();pg.goto(f"{B}/tools/{t}-calculator/?atlas_test=1",wait_until="load");pg.wait_for_timeout(800)
-            pg.click("#ezmore");pg.wait_for_timeout(150);v=pg.evaluate(f"({VIS})('#ezsheet #gopro')")
-            n=f"menu {t} {'paid' if paid else 'unpaid'}"
-            if v!=paid:fails.append(f"{n}: Pro menu item visible={v}")
-            if paid:
-                pg.click("#ezsheet #gopro");pg.wait_for_timeout(400)
-                if not pg.evaluate(f"({INVIEW})('#proUI')") or pg.evaluate(f"({VIS})('#ezsheet')"):fails.append(f"{n}: menu item did not open Pro tools")
+            for mode in ("web","app"):
+                c=br.new_context(viewport={"width":390,"height":844});c.route("**/event",lambda r:r.fulfill(status=200,body="{}"))
+                if paid:c.add_init_script("localStorage.setItem('atlas_pro_all','1')")
+                pg=c.new_page();pg.goto(f"{B}/tools/{t}-calculator/?atlas_test=1"+("&src=twa" if mode=="app" else ""),wait_until="load");pg.wait_for_timeout(800)
+                pg.click("#more" if t=="currency" else "#ezmore");pg.wait_for_timeout(150);v=pg.evaluate(f"({VIS})('#gopro')")
+                n=f"menu {t} {'paid' if paid else 'unpaid'} {mode}"
+                if mode=="app":
+                    if v or pg.evaluate("document.querySelectorAll('#gopro').length"):fails.append(f"{n}: app shows Pro menu item")
+                    c.close();continue
+                if not v:fails.append(f"{n}: Pro menu item not visible")  # web: shown to paid and (since Dec 21) unpaid visitors
+                if paid:
+                    pg.click("#gopro");pg.wait_for_timeout(400)
+                    if not pg.evaluate(f"({INVIEW})('#proUI')"):fails.append(f"{n}: menu item did not open Pro tools")
+                else:
+                    pg.click("#gopro");pg.wait_for_timeout(500)
+                    if not pg.evaluate(f"({VIS})('#gateB [data-plan=lifetime12]')"):fails.append(f"{n}: menu item did not open the #pro purchase options")
+                c.close()
+    # Pro strip on the web: US$39/yr and US$12 lifetime buttons side by side, short note; offer_view fires once (web only, unpaid only)
+    for t in ("concrete","area","feet-inch","currency"):
+        for case in ("web","paid","app"):
+            c=br.new_context(viewport={"width":390,"height":844});sent=[]
+            c.route("**/event",lambda r:(sent.append(r.request.post_data or ""),r.fulfill(status=200,body="{}")))
+            if case=="paid":c.add_init_script("localStorage.setItem('atlas_pro_all','1')")
+            pg=c.new_page();errs=[];pg.on("pageerror",lambda e:errs.append(str(e)))
+            pg.goto(f"{B}/tools/{t}-calculator/?atlas_test=1"+("&src=twa" if case=="app" else ""),wait_until="load");pg.wait_for_timeout(2000)
+            n=f"strip {t} {case}"
+            ov=sum(1 for x in sent if '"offer_view"' in x)
+            if case=="web":
+                btns=pg.evaluate("()=>[...document.querySelectorAll('#proStrip [data-plan]')].filter(b=>b.getClientRects().length).map(b=>b.dataset.plan+':'+b.textContent.trim())")
+                if btns!=["bundle39:Get Pro, US$39/yr","lifetime12:US$12 lifetime, this tool"]:fails.append(f"{n}: strip buttons {btns}")
+                note=pg.evaluate("()=>{const e=document.querySelector('#proStrip .seller');return e?e.innerText.trim():null}")
+                if note!="US$39/yr for all 4 calculators renews yearly until you cancel by email · 14-day refund · Terms":fails.append(f"{n}: strip note {note!r}")
+                if ov!=1:fails.append(f"{n}: offer_view fired {ov} times, want 1")
+            else:
+                if ov:fails.append(f"{n}: offer_view fired {ov} times, want 0")
+                if case=="app" and pg.evaluate("document.querySelectorAll('#pro,#gateB,[data-plan],#proStrip,#gopro').length"):fails.append(f"{n}: app has Pro nodes")
+            if errs:fails.append(f"{n}: {errs[:2]}")
             c.close()
     c=br.new_context(viewport={"width":390,"height":844});c.route("**/event",lambda r:r.fulfill(status=200,body="{}"))
     c.route("**/verify?**",lambda r:r.fulfill(status=200,content_type="application/json",headers={"Access-Control-Allow-Origin":"*"},body='{"ok":true,"plan":"bundle39","tool":"area-calculator"}'))
