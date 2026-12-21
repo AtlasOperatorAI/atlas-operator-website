@@ -246,6 +246,7 @@ result:function(){return{v:$t("r1"),u:"square feet",sub:$t("r2")+" sq yd · "+$t
 <button class="apsec" type="button" id="apRestore">Restore purchase</button>
 <p class="small" id="apMsg" style="margin:8px 0 0"></p>
 <p class="small" style="margin:8px 0 0">Sold by Rest On Request LLC dba Atlas Operator AI.</p>
+ <p class="small" style="margin:4px 0 0">Refunds for Google Play purchases follow <a href="https://support.google.com/googleplay/answer/2479637" target="_blank" rel="noopener">Google Play's refund policy</a>. <a href="/terms-of-service.html">Terms</a> · <a href="/privacy-policy.html">Privacy</a></p>
 </div>
 <div id="apUnlocked" class="hidden">
 <span class="apbadge">Pro unlocked</span>
@@ -270,7 +271,7 @@ result:function(){return{v:$t("r1"),u:"square feet",sub:$t("r2")+" sq yd · "+$t
   var $=function(i){return document.getElementById(i)},TOOL="area-calculator",JOB_KEY="atlas_jobs_"+TOOL;
   var ls={g:function(k){try{return localStorage.getItem(k)}catch(e){return null}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
   function esc(s){return String(s||"").replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
-  function ev(type,extra){if(!window.atlasPost)return;var d=atlasUTM();d.tool=TOOL;d.type=type;d.arm="T";for(var k in extra)d[k]=extra[k];atlasPost("/event",d).catch(function(){})}
+  function ev(type,extra){if(!window.atlasPost){window.addEventListener("load",function(){ev(type,extra)},{once:true});return}var d=atlasUTM();d.tool=TOOL;d.type=type;d.arm="T";for(var k in extra)d[k]=extra[k];atlasPost("/event",d).catch(function(){})}
   function loadJobs(){try{return JSON.parse(ls.g(JOB_KEY)||"[]")}catch(e){return[]}}
   function saveJobs(j){ls.s(JOB_KEY,JSON.stringify(j.slice(0,50)))}
   function renderJobs(){
@@ -284,7 +285,7 @@ result:function(){return{v:$t("r1"),u:"square feet",sub:$t("r2")+" sq yd · "+$t
       li.appendChild(sp);li.appendChild(d);ul.appendChild(li);
     });
   }
-  var pb=window.ATLAS_PLAY_BILLING.createClient({tool:TOOL,packageName:"ai.atlasoperator.area",sku:"pro_lifetime",onEvent:ev});
+  var pb=window.ATLAS_PLAY_BILLING.createClient({tool:TOOL,packageName:"ai.atlasoperator.area",sku:"pro_lifetime",onEvent:ev,onChange:function(u){unlocked=!!u;syncUi()}});
   var unlocked=false,proBtn=null,menuItem=null;
   function syncUi(price){
     var p=price||pb.getPrice();
@@ -350,7 +351,8 @@ result:function(){return{v:$t("r1"),u:"square feet",sub:$t("r2")+" sq yd · "+$t
       var cur=window.__area&&window.__area.last?window.__area.last():null;
       var j=loadJobs(),q=$("quote");
       if(q){
-        q.innerHTML="<h1>"+esc($("apBiz").value||"Area estimate")+"</h1><p>Customer: "+esc($("apCust").value)+"<br>Job: "+esc($("apJn").value)+"<br>Date: "+new Date().toLocaleDateString()+"</p><table>"+j.map(function(x){return "<tr><td>"+esc(x.name)+"</td><td>"+esc(x.line)+"</td></tr>"}).join("")+(cur?"<tr><td>Current</td><td>"+esc(cur)+"</td></tr>":"")+"</table><p style='font-size:11px;color:#666'>Prepared with atlasoperator.ai</p>";
+        var cust=$("apCust").value.trim(),job=$("apJn").value.trim();
+        q.innerHTML="<h1>"+esc($("apBiz").value||"Area estimate")+"</h1><p>"+(cust?"Customer: "+esc(cust)+"<br>":"")+(job?"Job: "+esc(job)+"<br>":"")+"Date: "+new Date().toLocaleDateString()+"</p><table>"+j.map(function(x){return "<tr><td>"+esc(x.name)+"</td><td>"+esc(x.line)+"</td></tr>"}).join("")+(cur?"<tr><td>Current</td><td>"+esc(cur)+"</td></tr>":"")+"</table><p style='font-size:11px;color:#666'>Prepared with atlasoperator.ai</p>";
       }
       window.print();
     };

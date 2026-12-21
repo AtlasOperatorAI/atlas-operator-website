@@ -176,6 +176,7 @@ html[data-play-billing="1"] button.mi.playonly{display:block!important}
 <button class="prosec" type="button" id="playRestore">Restore purchase</button>
 <p class="small" id="playMsg" style="margin:8px 0 0"></p>
 <p class="small" style="margin:8px 0 0">Sold by Rest On Request LLC dba Atlas Operator AI.</p>
+ <p class="small" style="margin:4px 0 0">Refunds for Google Play purchases follow <a href="https://support.google.com/googleplay/answer/2479637" target="_blank" rel="noopener">Google Play's refund policy</a>. <a href="/terms-of-service.html">Terms</a> · <a href="/privacy-policy.html">Privacy</a></p>
 </div>
 <div id="proUnlocked" class="hidden">
 <span class="probadge">Pro unlocked</span>
@@ -185,8 +186,8 @@ html[data-play-billing="1"] button.mi.playonly{display:block!important}
 <label>Client / project<input id="tcClient" type="text" placeholder="Optional" maxlength="60"></label>
 </div>
 <div class="row2" style="margin-top:10px">
-<button class="procta" type="button" id="tcSave" style="flex:1">Save current week</button>
-<button class="prosec" type="button" id="tcPdf" style="flex:1;margin-top:0">Print / Save PDF</button>
+<button class="procta" type="button" id="tcSave" style="flex:1;white-space:nowrap;padding-left:8px;padding-right:8px">Save week</button>
+<button class="prosec" type="button" id="tcPdf" style="flex:1;margin-top:0;white-space:nowrap;padding-left:8px;padding-right:8px">Print / Save PDF</button>
 </div>
 <p class="small" id="tcMsg" style="margin:8px 0 0"></p>
 <p class="small" style="margin:12px 0 0;font-weight:700;color:var(--fg)">Saved time cards</p>
@@ -339,13 +340,13 @@ $("app").setAttribute("data-tab",S.tab);setTab(S.tab);
   if(!TWA||!window.ATLAS_PLAY_BILLING)return;
   var TC_KEY="atlas_timecards_hours-calculator";
   function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-  function ev(type,extra){if(!window.atlasPost)return;var d=atlasUTM();d.tool="hours-calculator";d.type=type;d.arm="T";for(var k in extra)d[k]=extra[k];atlasPost("/event",d).catch(function(){})}
+  function ev(type,extra){if(!window.atlasPost){window.addEventListener("load",function(){ev(type,extra)},{once:true});return}var d=atlasUTM();d.tool="hours-calculator";d.type=type;d.arm="T";for(var k in extra)d[k]=extra[k];atlasPost("/event",d).catch(function(){})}
   function loadCards(){try{return JSON.parse(ls.g(TC_KEY)||"[]")}catch(e){return[]}}
   function saveCards(arr){ls.s(TC_KEY,JSON.stringify(arr.slice(0,50)))}
   function defaultWeekLabel(){var n=new Date();return "Week of "+n.toLocaleDateString("en-US",{month:"short",day:"numeric"})}
   function renderCards(){
     var ul=$("tcList"),cards=loadCards();ul.innerHTML="";
-    if(!cards.length){var em=document.createElement("li");em.innerHTML='<span class="small">No saved time cards yet. Fill in the Week tab and tap Save current week.</span>';ul.appendChild(em);return}
+    if(!cards.length){var em=document.createElement("li");em.innerHTML='<span class="small">No saved time cards yet. Fill in the Week tab and tap Save week.</span>';ul.appendChild(em);return}
     cards.forEach(function(c,idx){
       var li=document.createElement("li");
       var meta=document.createElement("div");meta.className="tcm";
@@ -386,7 +387,7 @@ $("app").setAttribute("data-tab",S.tab);setTab(S.tab);
       +"<div class='tsig'>Signature / Date</div>"
       +"<p style='font-size:11px;color:#666;margin-top:14px'>Prepared with Hours Calculator by Atlas (atlasoperator.ai)</p>";
   }
-  var pb=window.ATLAS_PLAY_BILLING.createClient({tool:"hours-calculator",packageName:"ai.atlasoperator.hours",sku:"pro_lifetime",onEvent:ev});
+  var pb=window.ATLAS_PLAY_BILLING.createClient({tool:"hours-calculator",packageName:"ai.atlasoperator.hours",sku:"pro_lifetime",onEvent:ev,onChange:function(u){unlocked=!!u;syncUi()}});
   var unlocked=false;
   function syncUi(price){
     var p=price||pb.getPrice();
