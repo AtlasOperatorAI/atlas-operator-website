@@ -1,5 +1,5 @@
 /* atlasoperator.ai: cookie-free page-view + install_click beacons. No cookies, no identifiers stored in the browser. */
-(function(){var E="https://atlas-analytics-production-f29e.up.railway.app";var C="https://platicalo-api-production.up.railway.app";window.ATLAS_API=E;window.ATLAS_CLICKS=C;
+(function(){var E="https://atlas-analytics-production-f29e.up.railway.app";var C="https://platicalo-api-production.up.railway.app";window.ATLAS_API=E;window.ATLAS_CLICKS=C;window.ATLAS_PLAY_ACK_URL=E+"/play/ack";
 function q(k){try{return new URLSearchParams(location.search).get(k)||""}catch(e){return ""}}
 /* Test marker: visiting any page with ?atlas_test=1 flags this browser (localStorage, no cookie); ?atlas_test=0 clears it. Flagged traffic is tagged utm_source=atlas-test and excluded from /stats. */
 var TST=false;try{var tq=q("atlas_test");if(tq==="1")localStorage.setItem("atlas_test","1");else if(tq==="0")localStorage.removeItem("atlas_test");TST=localStorage.getItem("atlas_test")==="1"}catch(e){}

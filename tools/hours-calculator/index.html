@@ -103,10 +103,32 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0;color:var
 }
 
 
+.topr{display:flex;gap:6px;align-items:center}
+.probtn{background:transparent;border:1px solid var(--acc);color:var(--acc);border-radius:999px;padding:6px 12px;font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.probtn[data-unlocked="1"]{border-color:#4ade80;color:#4ade80}
+.playonly{display:none!important}
+html[data-play-billing="1"] .playonly{display:inline-flex!important;align-items:center;justify-content:center}
+html[data-play-billing="1"] button.mi.playonly{display:block!important}
+.procard{background:#0d1220;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:6px}
+.procard ul{margin:8px 0 12px;padding-left:18px;font-size:.9rem;color:var(--fg)}
+.procard li{margin:4px 0}
+.procta{width:100%;padding:12px 14px;border-radius:12px;border:0;background:var(--acc);color:#06101f;font:inherit;font-size:.95rem;font-weight:800;cursor:pointer}
+.prosec{width:100%;margin-top:8px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
+.probadge{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(74,222,128,.14);color:#4ade80;font-size:.78rem;font-weight:700;margin-bottom:8px}
+.tclist{list-style:none;padding:0;margin:10px 0 0}
+.tclist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#0d1220;margin-top:6px;font-size:.84rem}
+.tclist .tcm{min-width:0;flex:1}
+.tclist .tcm b{display:block;font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tclist .tcm span{color:var(--mut);font-size:.76rem}
+.tclist .tca{display:flex;gap:5px;flex-shrink:0}
+.tclist .tca button{padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-size:.76rem;font-weight:600;cursor:pointer}
+.tclist .tca button.ld{border-color:var(--acc);color:var(--acc)}
+#timesheet{display:none}
+@media print{body{background:#fff;color:#000}.app,.sheet,.below,#ratecard,#playbadge{display:none!important}#timesheet{display:block!important;padding:16px;font:14px/1.45 system-ui,sans-serif}#timesheet h1{font-size:20px;color:#000;margin:0 0 6px}#timesheet table{width:100%;border-collapse:collapse;margin:12px 0}#timesheet th,#timesheet td{border:1px solid #bbb;padding:6px 8px;text-align:left}#timesheet th{background:#f2f4f8}#timesheet .tsum{margin-top:10px;font-weight:700}#timesheet .tsig{margin-top:28px;border-top:1px solid #666;width:240px;padding-top:4px;font-size:12px;color:#444}}
 </style>
 </head><body>
 <div class="app" id="app" data-tab="day" data-pad="on">
-<header class="top"><a class="logo" href="/"><i></i><h1>Hours worked</h1></a><button class="menu" id="more" type="button" aria-haspopup="dialog">☰ More</button></header>
+<header class="top"><a class="logo" href="/"><i></i><h1>Hours worked</h1></a><div class="topr"><button class="probtn playonly" id="probtn" type="button" aria-haspopup="dialog">★ Pro</button><button class="menu" id="more" type="button" aria-haspopup="dialog">☰ More</button></div></header>
 <div class="tabs" role="tablist" aria-label="Calculator views">
 <button type="button" role="tab" id="tab-day" aria-controls="dayview" aria-selected="true">Day</button>
 <button type="button" role="tab" id="tab-week" aria-controls="weekview" aria-selected="false">Week</button>
@@ -123,7 +145,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0;color:var
 <button class="seg grow" type="button" id="otbtn">OT: Off</button>
 </div>
 <div id="wkrows"></div>
-<div class="row2"><button class="seg" type="button" id="wkfill" style="white-space:nowrap">Copy shift to Mon–Fri</button><button class="seg" type="button" id="wkclr" style="flex:0 0 auto">Clear</button></div>
+<div class="row2"><button class="seg" type="button" id="wkfill" style="white-space:nowrap">Copy shift to Mon–Fri</button><button class="seg playonly" type="button" id="wkpro" style="flex:0 0 auto;border-color:var(--acc);color:var(--acc)">Save / PDF</button><button class="seg" type="button" id="wkclr" style="flex:0 0 auto">Clear</button></div>
 <div class="res" id="wkres" aria-live="polite"></div>
 </div>
 <div class="pad" id="pad" aria-label="Keypad">
@@ -140,8 +162,39 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0;color:var
 <button class="mi" type="button" id="gotoweek">🗓️ Week time card<small>Add up shifts for the week, with overtime if you want it</small></button>
 <button class="mi" type="button" id="gotoot">⏱️ Overtime<small id="otst">Off by default. After 40 h/week and/or 8 h/day, at 1.5× or 2×</small></button>
 <button class="mi" type="button" id="copy">📋 Copy result<small id="copyst">Copy the hours on screen</small></button>
+<button class="mi playonly" type="button" id="gotopro">⭐ Saved time cards &amp; PDF<small id="prost">Pro — US$12 one time on Google Play</small></button>
 <a class="mi webonly" href="#about">ℹ️ How it works &amp; FAQ<small>Overnight shifts, breaks, decimal hours, overtime</small></a>
 </div></div>
+
+<div class="sheet hidden" id="prosheet" role="dialog" aria-modal="true" aria-labelledby="proh"><div>
+<div class="sh"><h2 id="proh">Hours Pro</h2><button class="x" type="button" data-close>Close</button></div>
+<div id="proOffer" class="procard">
+<p style="margin:0;font-weight:700;font-size:1rem" id="proTitle">Hours Pro — US$12 one time</p>
+<p class="small" style="margin:4px 0 0">Save weekly time cards and print or save a clean timesheet PDF. Free calculator features stay free.</p>
+<ul><li>Save and reload weekly time cards anytime</li><li>Print or save a clean timesheet PDF with name and client</li><li>One-time payment through Google Play. No subscription.</li></ul>
+<button class="procta" type="button" id="playBuy">Unlock Pro — US$12</button>
+<button class="prosec" type="button" id="playRestore">Restore purchase</button>
+<p class="small" id="playMsg" style="margin:8px 0 0"></p>
+<p class="small" style="margin:8px 0 0">Sold by Rest On Request LLC dba Atlas Operator AI.</p>
+ <p class="small" style="margin:4px 0 0">Refunds for Google Play purchases follow <a href="https://support.google.com/googleplay/answer/2479637" target="_blank" rel="noopener">Google Play's refund policy</a>. <a href="/terms-of-service.html">Terms</a> · <a href="/privacy-policy.html">Privacy</a></p>
+</div>
+<div id="proUnlocked" class="hidden">
+<span class="probadge">Pro unlocked</span>
+<div class="f">
+<label style="grid-column:1/-1">Week label<input id="tcLabel" type="text" placeholder="e.g. Week of Dec 21" maxlength="60"></label>
+<label>Your name / business<input id="tcBiz" type="text" placeholder="Optional" maxlength="60"></label>
+<label>Client / project<input id="tcClient" type="text" placeholder="Optional" maxlength="60"></label>
+</div>
+<div class="row2" style="margin-top:10px">
+<button class="procta" type="button" id="tcSave" style="flex:1;white-space:nowrap;padding-left:8px;padding-right:8px">Save week</button>
+<button class="prosec" type="button" id="tcPdf" style="flex:1;margin-top:0;white-space:nowrap;padding-left:8px;padding-right:8px">Print / Save PDF</button>
+</div>
+<p class="small" id="tcMsg" style="margin:8px 0 0"></p>
+<p class="small" style="margin:12px 0 0;font-weight:700;color:var(--fg)">Saved time cards</p>
+<ul class="tclist" id="tcList"></ul>
+</div>
+</div></div>
+<div id="timesheet" aria-hidden="true"></div>
 
 <div class="sheet hidden" id="otsheet" role="dialog" aria-modal="true" aria-labelledby="oth"><div>
 <div class="sh"><h2 id="oth">Overtime (estimate)</h2><button class="x" type="button" data-close>Close</button></div>
@@ -174,6 +227,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0;color:var
 </div>
 <script src="/t.js" defer></script>
 <script src="hours.js"></script>
+<script src="/tools/play-billing.js"></script>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
@@ -280,6 +334,119 @@ document.querySelectorAll("#menu a.mi").forEach(function(a){a.addEventListener("
 $("copy").onclick=function(){if(!last){$("copyst").textContent="Nothing to copy yet";return}(navigator.clipboard?navigator.clipboard.writeText(last):Promise.reject()).then(function(){$("copyst").textContent="Copied "+last}).catch(function(){$("copyst").textContent="Couldn't copy on this device"})};
 window.__hrs=function(){return JSON.parse(JSON.stringify(S))};
 $("app").setAttribute("data-tab",S.tab);setTab(S.tab);
+/* App-mode Google Play Billing + Hours Pro (Saved time cards & printable timesheet PDF).
+   Only shown inside the Play app (TWA) when the Digital Goods API is available. */
+(function(){
+  if(!TWA||!window.ATLAS_PLAY_BILLING)return;
+  var TC_KEY="atlas_timecards_hours-calculator";
+  function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function ev(type,extra){if(!window.atlasPost){window.addEventListener("load",function(){ev(type,extra)},{once:true});return}var d=atlasUTM();d.tool="hours-calculator";d.type=type;d.arm="T";for(var k in extra)d[k]=extra[k];atlasPost("/event",d).catch(function(){})}
+  function loadCards(){try{return JSON.parse(ls.g(TC_KEY)||"[]")}catch(e){return[]}}
+  function saveCards(arr){ls.s(TC_KEY,JSON.stringify(arr.slice(0,50)))}
+  function defaultWeekLabel(){var n=new Date();return "Week of "+n.toLocaleDateString("en-US",{month:"short",day:"numeric"})}
+  function renderCards(){
+    var ul=$("tcList"),cards=loadCards();ul.innerHTML="";
+    if(!cards.length){var em=document.createElement("li");em.innerHTML='<span class="small">No saved time cards yet. Fill in the Week tab and tap Save week.</span>';ul.appendChild(em);return}
+    cards.forEach(function(c,idx){
+      var li=document.createElement("li");
+      var meta=document.createElement("div");meta.className="tcm";
+      meta.innerHTML="<b>"+esc(c.label)+"</b><span>"+esc(c.summary)+" · "+esc(c.savedAt)+"</span>";
+      var act=document.createElement("div");act.className="tca";
+      var bLoad=document.createElement("button");bLoad.type="button";bLoad.className="ld";bLoad.textContent="Load";
+      bLoad.onclick=function(){
+        if(Array.isArray(c.wk)&&c.wk.length===7)S.wk=c.wk.map(migrateDay);
+        if(c.wkStart)S.wkStart=c.wkStart==="sun"?"sun":"mon";
+        if(c.r!=null)S.r=String(c.r);
+        if(c.ot)S.ot=otNorm(c.ot);
+        save();setTab("week");close("prosheet");
+      };
+      var bDel=document.createElement("button");bDel.type="button";bDel.textContent="Delete";
+      bDel.onclick=function(){cards.splice(idx,1);saveCards(cards);renderCards()};
+      act.appendChild(bLoad);act.appendChild(bDel);
+      li.appendChild(meta);li.appendChild(act);ul.appendChild(li);
+    });
+  }
+  function buildTimesheetHtml(){
+    var st=wkStats(),ord=wkOrder(),lbl=$("tcLabel").value.trim()||defaultWeekLabel(),biz=$("tcBiz").value.trim(),cli=$("tcClient").value.trim();
+    var rowsHtml=ord.map(function(i){
+      var d=S.wk[i],r=st.w.rows[i];
+      var sTxt=d.s?HRS.show(d.s)+" "+d.sa:"—";
+      var eTxt=d.e?HRS.show(d.e)+" "+d.ea:"—";
+      var bTxt=d.b?d.b+" min":"—";
+      var hTxt=r&&r.ok?HRS.hm(r.minutes)+" ("+HRS.dec(r.minutes)+" h)":"—";
+      return "<tr><td>"+DAYS[i]+"</td><td>"+esc(sTxt)+"</td><td>"+esc(eTxt)+"</td><td>"+esc(bTxt)+"</td><td>"+esc(hTxt)+"</td></tr>";
+    }).join("");
+    var totMin=st.w.minutes;
+    var sumParts=["Total: "+HRS.hm(totMin)+" ("+HRS.dec(totMin)+" h)"];
+    if(S.ot.mode!=="off"&&st.ot.ok&&st.ot.ot>0)sumParts.push("Regular: "+HRS.hm(st.ot.regular)+" · OT ("+st.ot.multiplier+"×): "+HRS.hm(st.ot.ot));
+    if(st.p.ok&&st.p.pay!==null)sumParts.push("Gross pay: "+HRS.money(st.p.pay)+(S.r?" at $"+esc(S.r)+"/hr":""));
+    return "<h1>"+esc(biz||"Weekly Timesheet")+"</h1>"
+      +"<p><b>"+esc(lbl)+"</b>"+(cli?" · Client: "+esc(cli):"")+" · Date: "+esc(new Date().toLocaleDateString())+"</p>"
+      +"<table><thead><tr><th>Day</th><th>Start</th><th>End</th><th>Break</th><th>Hours</th></tr></thead><tbody>"+rowsHtml+"</tbody></table>"
+      +"<p class='tsum'>"+esc(sumParts.join(" · "))+"</p>"
+      +"<div class='tsig'>Signature / Date</div>"
+      +"<p style='font-size:11px;color:#666;margin-top:14px'>Prepared with Hours Calculator by Atlas (atlasoperator.ai)</p>";
+  }
+  var pb=window.ATLAS_PLAY_BILLING.createClient({tool:"hours-calculator",packageName:"ai.atlasoperator.hours",sku:"pro_lifetime",onEvent:ev,onChange:function(u){unlocked=!!u;syncUi()}});
+  var unlocked=false;
+  function syncUi(price){
+    var p=price||pb.getPrice();
+    $("proTitle").textContent="Hours Pro — "+p+" one time";
+    $("playBuy").textContent="Unlock Pro — "+p;
+    $("prost").textContent=unlocked?"Pro unlocked — save weeks & print PDF":"Pro — "+p+" one time on Google Play";
+    $("probtn").textContent=unlocked?"Pro ✓":"★ Pro";
+    $("probtn").setAttribute("data-unlocked",unlocked?"1":"0");
+    $("proOffer").classList.toggle("hidden",unlocked);
+    $("proUnlocked").classList.toggle("hidden",!unlocked);
+    document.documentElement.setAttribute("data-unlocked",unlocked?"1":"0");
+    if(unlocked)renderCards();
+  }
+  function openPro(){
+    $("playMsg").textContent="";$("tcMsg").textContent="";
+    if(!$("tcLabel").value)$("tcLabel").value=defaultWeekLabel();
+    syncUi();open("prosheet");
+  }
+  pb.init().then(function(st){
+    if(!st||!st.available)return;
+    unlocked=!!st.unlocked;
+    document.documentElement.setAttribute("data-play-billing","1");
+    syncUi(st.price);
+    $("probtn").onclick=openPro;
+    $("wkpro").onclick=openPro;
+    $("gotopro").onclick=function(){close("menu");openPro()};
+    $("playBuy").onclick=function(){
+      $("playBuy").disabled=true;$("playMsg").textContent="Opening Google Play…";
+      pb.buy().then(function(r){
+        $("playBuy").disabled=false;
+        if(r.ok){unlocked=true;$("playMsg").textContent="";syncUi()}
+        else{$("playMsg").textContent=r.message||"Could not complete purchase."}
+      });
+    };
+    $("playRestore").onclick=function(){
+      $("playRestore").disabled=true;$("playMsg").textContent="Checking Google Play purchases…";
+      pb.restore().then(function(r){
+        $("playRestore").disabled=false;
+        if(r.ok){unlocked=true;$("playMsg").textContent="";syncUi();$("tcMsg").textContent=r.message||"Pro restored."}
+        else{$("playMsg").textContent=r.message||"No previous purchase found."}
+      });
+    };
+    $("tcSave").onclick=function(){
+      if(!unlocked)return;
+      var st=wkStats(),lbl=$("tcLabel").value.trim()||defaultWeekLabel();
+      var summary=HRS.hm(st.w.minutes)+" ("+HRS.dec(st.w.minutes)+" h)"+(st.p.ok&&st.p.pay!==null?" · "+HRS.money(st.p.pay):"");
+      var cards=loadCards();
+      cards.unshift({label:lbl,biz:$("tcBiz").value.trim(),client:$("tcClient").value.trim(),summary:summary,savedAt:new Date().toLocaleDateString(),wk:JSON.parse(JSON.stringify(S.wk)),wkStart:S.wkStart,r:S.r,ot:JSON.parse(JSON.stringify(S.ot))});
+      saveCards(cards);renderCards();
+      $("tcMsg").textContent='Saved "'+lbl+'" ('+summary+').';
+    };
+    $("tcPdf").onclick=function(){
+      if(!unlocked)return;
+      $("timesheet").innerHTML=buildTimesheetHtml();
+      window.print();
+    };
+  });
+})();
+
 })();
 </script>
 <script>if("serviceWorker"in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){})});</script>
